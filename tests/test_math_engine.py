@@ -1,4 +1,3 @@
-"""Tests for the simple math engine."""
 
 from dataclasses import FrozenInstanceError
 import math
