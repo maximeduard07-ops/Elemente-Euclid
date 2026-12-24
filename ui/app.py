@@ -5,13 +5,13 @@ from ui.draw import draw_shapes
 
 
 class EuclidApp:
-    """Interactive window for Euclid's Elements."""
+    """Final desktop window for browsing Euclid items and proof steps."""
 
     def __init__(self, root: tk.Tk) -> None:
         """Build the layout, load the graph, and show the first item."""
         self.root = root
         self.root.title("Euclid's Elements")
-        self.root.geometry("900x620")
+        self.root.geometry("920x640")
         self.root.minsize(760, 520)
 
         self.graph = build_graph()
@@ -38,7 +38,7 @@ class EuclidApp:
 
         title = tk.Label(
             header,
-            text="Euclid's Elements",
+            text="Interactive Euclid's Elements",
             bg="navy",
             fg="white",
             font=("Arial", 15, "bold"),
@@ -53,7 +53,7 @@ class EuclidApp:
 
         self.footer_label = tk.Label(
             footer,
-            text="Main footer",
+            text="Ready",
             bg="gainsboro",
             fg="black",
             font=("Arial", 9),
@@ -99,19 +99,22 @@ class EuclidApp:
         list_wrap = tk.Frame(left, bg="whitesmoke")
         list_wrap.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
-        list_canvas = tk.Canvas(list_wrap, bg="whitesmoke", highlightthickness=0)
-        scrollbar = tk.Scrollbar(list_wrap, orient=tk.VERTICAL, command=list_canvas.yview)
-        list_frame = tk.Frame(list_canvas, bg="whitesmoke")
+        self.list_canvas = tk.Canvas(list_wrap, bg="whitesmoke", highlightthickness=0)
+        scrollbar = tk.Scrollbar(list_wrap, orient=tk.VERTICAL, command=self.list_canvas.yview)
+        list_frame = tk.Frame(self.list_canvas, bg="whitesmoke")
 
         list_frame.bind(
             "<Configure>",
-            lambda _event: list_canvas.configure(scrollregion=list_canvas.bbox("all")),
+            lambda _event: self.list_canvas.configure(scrollregion=self.list_canvas.bbox("all")),
         )
-        list_canvas.create_window((0, 0), window=list_frame, anchor="nw", width=230)
-        list_canvas.configure(yscrollcommand=scrollbar.set)
+        self.list_canvas.create_window((0, 0), window=list_frame, anchor="nw", width=230)
+        self.list_canvas.configure(yscrollcommand=scrollbar.set)
 
-        list_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        self.list_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+
+        self.list_canvas.bind("<Enter>", self.bind_mousewheel)
+        self.list_canvas.bind("<Leave>", self.unbind_mousewheel)
 
         for code in self.order:
             item = self.graph.get(code)
@@ -133,6 +136,18 @@ class EuclidApp:
             )
             btn.pack(fill=tk.X, padx=8, pady=4)
             self.item_buttons[code] = btn
+
+    def bind_mousewheel(self, _event: tk.Event) -> None:
+        """Enable mouse wheel scrolling inside the left list."""
+        self.list_canvas.bind_all("<MouseWheel>", self.on_mousewheel)
+
+    def unbind_mousewheel(self, _event: tk.Event) -> None:
+        """Disable mouse wheel scrolling outside the left list."""
+        self.list_canvas.unbind_all("<MouseWheel>")
+
+    def on_mousewheel(self, event: tk.Event) -> None:
+        """Scroll the left item list vertically."""
+        self.list_canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
 
     def build_right_panel(self, parent: tk.Frame) -> None:
         """Create the main right area for item details, drawing canvas, and controls."""
@@ -173,13 +188,12 @@ class EuclidApp:
 
         self.canvas = tk.Canvas(
             right,
-            width=520,
-            height=360,
             bg="white",
             highlightthickness=1,
             highlightbackground="slate gray",
         )
-        self.canvas.pack(anchor="w")
+        self.canvas.pack(fill=tk.BOTH, expand=True)
+        self.canvas.bind("<Configure>", lambda _event: self.redraw_current())
 
         self.step_note = tk.Label(
             right,
@@ -217,6 +231,7 @@ class EuclidApp:
             text=f"Kind: {item.kind} | Level: {self.levels[code]} | Uses: {uses_text}"
         )
         self.item_text.config(text=item.text)
+        self.sub_footer_label.config(text=f"{len(self.order)} items | Level {self.levels[code]}")
 
         for btn_code, btn in self.item_buttons.items():
             bg_color = "light steel blue" if btn_code == code else "white"
@@ -236,6 +251,16 @@ class EuclidApp:
         if self.step_index < len(steps) - 1:
             self.step_index += 1
             self.show_step()
+
+    def redraw_current(self) -> None:
+        """Redraw the current step shapes when the canvas resizes."""
+        if not self.current_code:
+            return
+        steps = self.steps_by_code.get(self.current_code, ())
+        if not steps:
+            draw_shapes(self.canvas, ())
+            return
+        draw_shapes(self.canvas, steps[self.step_index].shapes)
 
     def show_step(self) -> None:
         """Draw the current step and update labels and buttons."""
@@ -266,7 +291,7 @@ class EuclidApp:
 
 
 def main() -> None:
-    """Run the v2 window."""
+    """Run the final Euclid's Elements window."""
     root = tk.Tk()
     app = EuclidApp(root)
     app.run()
