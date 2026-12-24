@@ -37,7 +37,7 @@ def test_item_default_uses_and_postulate() -> None:
 def test_item_is_frozen() -> None:
     item = Item(code="P1", title="Line", kind="postulate", text="Draw a line.")
     with pytest.raises(FrozenInstanceError):
-        item.title = "Other"  # type: ignore[misc]
+        item.title = "Other" 
 
 
 def test_item_rejects_blank_and_bad_kind() -> None:
@@ -76,7 +76,7 @@ def test_shape_valid_and_strips_kind() -> None:
 def test_shape_is_frozen() -> None:
     shape = Shape(kind="point", props={"x": 1, "y": 2})
     with pytest.raises(FrozenInstanceError):
-        shape.kind = "line"  # type: ignore[misc]
+        shape.kind = "line" 
 
 
 def test_shape_rejects_bad_kind_and_props() -> None:
@@ -87,7 +87,7 @@ def test_shape_rejects_bad_kind_and_props() -> None:
     with pytest.raises(ValueError, match="props"):
         Shape(kind="point", props={})
     with pytest.raises(ValueError, match="props"):
-        Shape(kind="point", props=[])  # type: ignore[arg-type]
+        Shape(kind="point", props=[]) 
 
 
 def test_step_valid_defaults_and_frozen() -> None:
@@ -100,7 +100,7 @@ def test_step_valid_defaults_and_frozen() -> None:
     assert step.shapes == (shape,)
 
     with pytest.raises(FrozenInstanceError):
-        step.note = "Other"  # type: ignore[misc]
+        step.note = "Other" 
 
 
 def test_step_rejects_blank_note() -> None:
