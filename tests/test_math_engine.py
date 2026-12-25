@@ -1,4 +1,3 @@
-
 from dataclasses import FrozenInstanceError
 import math
 
@@ -10,11 +9,13 @@ from math_engine.validation import EPS, check_number, check_positive
 
 
 def test_check_number_ok() -> None:
+    """Accept finite integers and floats."""
     assert check_number(3, "x") == 3.0
     assert check_number(-2.5) == -2.5
 
 
 def test_check_number_bad() -> None:
+    """Reject NaN and infinite values."""
     with pytest.raises(ValueError, match="finite"):
         check_number(math.nan, "a")
     with pytest.raises(ValueError, match="finite"):
@@ -24,10 +25,12 @@ def test_check_number_bad() -> None:
 
 
 def test_check_positive_ok() -> None:
+    """Accept finite values strictly greater than EPS."""
     assert check_positive(2.0, "r") == 2.0
 
 
 def test_check_positive_bad() -> None:
+    """Reject zero, negative, tiny, and non-finite values."""
     with pytest.raises(ValueError, match="positive"):
         check_positive(0.0, "r")
     with pytest.raises(ValueError, match="positive"):
@@ -41,12 +44,13 @@ def test_check_positive_bad() -> None:
 
 
 def test_point_is_frozen_and_checks_inputs() -> None:
+    """Ensure Point is immutable and rejects non-finite coordinates."""
     p = Point(1, 2)
     assert p.x == 1.0
     assert p.y == 2.0
 
     with pytest.raises(FrozenInstanceError):
-        p.x = 5.0  # type: ignore[misc]
+        setattr(p, "x", 5.0)
     with pytest.raises(ValueError, match="finite"):
         Point(math.nan, 0.0)
     with pytest.raises(ValueError, match="finite"):
@@ -54,6 +58,7 @@ def test_point_is_frozen_and_checks_inputs() -> None:
 
 
 def test_point_dist_mid_and_move() -> None:
+    """Check Point distance, midpoint, and translation methods."""
     a = Point(0.0, 0.0)
     b = Point(3.0, 4.0)
 
@@ -68,12 +73,13 @@ def test_point_dist_mid_and_move() -> None:
 
 
 def test_vec_is_frozen_and_checks_inputs() -> None:
+    """Ensure Vec is immutable and rejects non-finite components."""
     v = Vec(3, 4)
     assert v.dx == 3.0
     assert v.dy == 4.0
 
     with pytest.raises(FrozenInstanceError):
-        v.dx = 1.0  # type: ignore[misc]
+        setattr(v, "dx", 1.0)
     with pytest.raises(ValueError, match="finite"):
         Vec(math.inf, 1.0)
     with pytest.raises(ValueError, match="finite"):
@@ -81,6 +87,7 @@ def test_vec_is_frozen_and_checks_inputs() -> None:
 
 
 def test_vec_length_dot_and_scale() -> None:
+    """Check Vec length, dot product, and scaling."""
     v = Vec(3.0, 4.0)
     assert math.isclose(v.length(), 5.0, abs_tol=EPS)
     assert math.isclose(v.dot(Vec(2.0, -1.0)), 2.0, abs_tol=EPS)
@@ -91,6 +98,7 @@ def test_vec_length_dot_and_scale() -> None:
 
 
 def test_vec_unit_and_turns() -> None:
+    """Check Vec normalization and rotation methods."""
     v = Vec(3.0, 4.0)
     u = v.unit()
     assert math.isclose(u.length(), 1.0, abs_tol=EPS)
@@ -112,6 +120,7 @@ def test_vec_unit_and_turns() -> None:
 
 
 def test_circle_cross_two_points() -> None:
+    """Find two symmetric intersection points of overlapping circles."""
     p1, p2 = circle_cross(Point(0.0, 0.0), 2.0, Point(2.0, 0.0), 2.0)
     assert math.isclose(p1.x, 1.0, abs_tol=EPS)
     assert math.isclose(p1.y, math.sqrt(3.0), abs_tol=EPS)
@@ -120,6 +129,7 @@ def test_circle_cross_two_points() -> None:
 
 
 def test_circle_cross_touching() -> None:
+    """Handle externally tangent circles."""
     p1, p2 = circle_cross(Point(0.0, 0.0), 3.0, Point(5.0, 0.0), 2.0)
     assert math.isclose(p1.x, 3.0, abs_tol=EPS)
     assert math.isclose(p1.y, 0.0, abs_tol=EPS)
@@ -128,6 +138,7 @@ def test_circle_cross_touching() -> None:
 
 
 def test_circle_cross_bad() -> None:
+    """Reject invalid radii, concentric circles, and non-meeting circles."""
     a = Point(0.0, 0.0)
     b = Point(1.0, 0.0)
 
@@ -144,6 +155,7 @@ def test_circle_cross_bad() -> None:
 
 
 def test_triangle_top_ok() -> None:
+    """Build an equilateral triangle apex equidistant from both base points."""
     a = Point(0.0, 0.0)
     b = Point(4.0, 0.0)
     top = triangle_top(a, b)
@@ -155,12 +167,14 @@ def test_triangle_top_ok() -> None:
 
 
 def test_triangle_top_same_points() -> None:
+    """Reject coincident points for equilateral triangle construction."""
     p = Point(2.0, 3.0)
     with pytest.raises(ValueError, match="positive"):
         triangle_top(p, p)
 
 
 def test_step_along_ok() -> None:
+    """Move a positive distance along the ray from start through end."""
     start = Point(1.0, 1.0)
     end = Point(4.0, 5.0)
     spot = step_along(start, end, 10.0)
@@ -171,6 +185,7 @@ def test_step_along_ok() -> None:
 
 
 def test_step_along_bad() -> None:
+    """Reject non-positive distance and zero-length ray direction."""
     a = Point(0.0, 0.0)
     b = Point(1.0, 0.0)
 

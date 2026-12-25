@@ -5,7 +5,6 @@ from ui.draw import draw_shapes
 
 
 class EuclidApp:
-    """Final desktop window for browsing Euclid items and proof steps."""
 
     def __init__(self, root: tk.Tk) -> None:
         """Build the layout, load the graph, and show the first item."""
@@ -38,7 +37,7 @@ class EuclidApp:
 
         title = tk.Label(
             header,
-            text="Interactive Euclid's Elements",
+            text="Euclid's Elements",
             bg="navy",
             fg="white",
             font=("Arial", 15, "bold"),

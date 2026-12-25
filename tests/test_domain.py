@@ -1,4 +1,3 @@
-
 from dataclasses import FrozenInstanceError
 
 import pytest
@@ -7,6 +6,7 @@ from domain.models import Item, Shape, Step
 
 
 def test_item_valid_and_strips_text() -> None:
+    """Check that Item stores valid fields and strips extra spaces."""
     item = Item(
         code="  I.1  ",
         title="  Equilateral triangle ",
@@ -23,6 +23,7 @@ def test_item_valid_and_strips_text() -> None:
 
 
 def test_item_default_uses_and_postulate() -> None:
+    """Check default empty uses tuple for a postulate."""
     item = Item(
         code="P1",
         title="Draw a line",
@@ -35,12 +36,14 @@ def test_item_default_uses_and_postulate() -> None:
 
 
 def test_item_is_frozen() -> None:
+    """Ensure Item cannot be modified after creation."""
     item = Item(code="P1", title="Line", kind="postulate", text="Draw a line.")
     with pytest.raises(FrozenInstanceError):
-        item.title = "Other" 
+        setattr(item, "title", "Other")
 
 
 def test_item_rejects_blank_and_bad_kind() -> None:
+    """Ensure Item rejects empty strings and unknown kinds."""
     with pytest.raises(ValueError, match="code"):
         Item(code="   ", title="Line", kind="postulate", text="Draw a line.")
     with pytest.raises(ValueError, match="title"):
@@ -60,6 +63,7 @@ def test_item_rejects_blank_and_bad_kind() -> None:
 
 
 def test_shape_valid_and_strips_kind() -> None:
+    """Check all allowed Shape kinds and whitespace stripping."""
     point = Shape(kind=" point ", props={"x": 0.0, "y": 0.0})
     line = Shape(kind="line", props={"x1": 0, "y1": 0, "x2": 1, "y2": 1})
     circle = Shape(kind="circle", props={"cx": 0, "cy": 0, "r": 2})
@@ -74,12 +78,14 @@ def test_shape_valid_and_strips_kind() -> None:
 
 
 def test_shape_is_frozen() -> None:
+    """Ensure Shape cannot be modified after creation."""
     shape = Shape(kind="point", props={"x": 1, "y": 2})
     with pytest.raises(FrozenInstanceError):
-        shape.kind = "line" 
+        setattr(shape, "kind", "line")
 
 
 def test_shape_rejects_bad_kind_and_props() -> None:
+    """Ensure Shape rejects unknown kinds and invalid props."""
     with pytest.raises(ValueError, match="kind"):
         Shape(kind="square", props={"side": 1})
     with pytest.raises(ValueError, match="kind"):
@@ -87,10 +93,11 @@ def test_shape_rejects_bad_kind_and_props() -> None:
     with pytest.raises(ValueError, match="props"):
         Shape(kind="point", props={})
     with pytest.raises(ValueError, match="props"):
-        Shape(kind="point", props=[]) 
+        Shape(kind="point", props=[])
 
 
 def test_step_valid_defaults_and_frozen() -> None:
+    """Check Step defaults, shapes storage, and immutability."""
     empty_step = Step(note="  Start with segment AB.  ")
     assert empty_step.note == "Start with segment AB."
     assert empty_step.shapes == ()
@@ -100,9 +107,10 @@ def test_step_valid_defaults_and_frozen() -> None:
     assert step.shapes == (shape,)
 
     with pytest.raises(FrozenInstanceError):
-        step.note = "Other" 
+        setattr(step, "note", "Other")
 
 
 def test_step_rejects_blank_note() -> None:
+    """Ensure Step rejects a blank note."""
     with pytest.raises(ValueError, match="note"):
         Step(note="   ")
